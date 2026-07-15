@@ -1,6 +1,8 @@
 "use client";
 
 import { type LegendProps, Cell, Pie, PieChart } from "recharts";
+import { RESOURCE_TYPE } from "maltipoo";
+import { type LegendProps, Pie, PieChart } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
@@ -8,7 +10,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { CHART, PALETTE_RESOURCE_TYPE } from "@/constants";
+import { CHART } from "@/constants";
 
 export type ResourceTypeData = {
   type: string;
@@ -33,15 +35,17 @@ export default function ResourceTypesChart(props: Props) {
   const hasSelection = (selectedTypes?.size || 0) > 0;
   const data = props.data.map((d) => ({
     fill:
-      PALETTE_RESOURCE_TYPE[d.type as keyof typeof PALETTE_RESOURCE_TYPE] ||
-      PALETTE_RESOURCE_TYPE.Unknown,
+      RESOURCE_TYPE[d.type as keyof typeof RESOURCE_TYPE] ||
+      RESOURCE_TYPE.Unknown,
     ...d,
   }));
 
   return (
     <ChartContainer
       config={chartConfig}
-      className={compact ? "h-[220px] w-full aspect-auto overflow-hidden" : "h-full"}
+      className={
+        compact ? "h-[220px] w-full aspect-auto overflow-hidden" : "h-full"
+      }
     >
       <PieChart
         margin={
