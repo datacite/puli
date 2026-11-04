@@ -21,7 +21,7 @@ export function DoiField() {
 
   return (
     <FormField
-      label="DOI"
+      label="Identifier"
       required
       description="A globally unique string that identifies the resource and can't be changed."
       error={fieldError(formState.errors, "suffix")}
@@ -98,6 +98,7 @@ export function UrlField() {
 export function DoiStateFields() {
   const { register, watch } = useDoiForm();
   const state = watch("state");
+  const selected = DOI_STATES.find((option) => option.value === state);
 
   return (
     <FormField
@@ -105,32 +106,30 @@ export function DoiStateFields() {
       required
       description={
         <>
-          The state determines whether a DOI is registered in the global Handle
-          System and if its metadata is publicly available. Once in Registered
-          or Findable state, a DOI cannot be deleted.{" "}
+          {selected ? `${selected.description}. ` : null}
+          Once in Registered or Findable state, a DOI cannot be deleted.{" "}
           <DocLink href={DOC_LINKS.doiStates}>Learn more …</DocLink>
         </>
       }
     >
-      <div className="flex flex-col gap-3">
+      <div
+        className="flex flex-wrap gap-x-5 gap-y-2"
+        role="radiogroup"
+        aria-label="DOI state"
+      >
         {DOI_STATES.map((option) => (
           <label
             key={option.value}
-            className="flex gap-3 rounded-md border border-border p-3 has-[:checked]:border-datacite-blue-muted"
+            className="flex cursor-pointer items-center gap-2 text-sm"
           >
             <input
               type="radio"
               value={option.value}
               checked={state === option.value}
               {...register("state")}
-              className="mt-1"
+              className="size-4 accent-datacite-blue-dark"
             />
-            <span>
-              <span className="font-medium">{option.label}</span>
-              <span className="block text-sm text-muted-foreground">
-                {option.description}
-              </span>
-            </span>
+            <span className="font-medium">{option.label}</span>
           </label>
         ))}
       </div>

@@ -17,7 +17,10 @@ import {
 export function RequiredFields() {
   return (
     <>
-      <DoiField />
+      <FormSection title="DOI" collapsible={false}>
+        <DoiField />
+        <DoiStateFields />
+      </FormSection>
 
       <FormSection title="Mandatory Metadata">
         <div className="rounded-lg border border-border bg-background p-4 shadow-xs sm:p-5">
@@ -35,7 +38,6 @@ export function RequiredFields() {
 
         <TitlesFields />
         <CreatorsFields />
-        <DoiStateFields />
       </FormSection>
     </>
   );

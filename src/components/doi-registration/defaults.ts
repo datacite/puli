@@ -18,13 +18,15 @@ export function emptyAffiliation() {
   };
 }
 
-export function emptyCreator() {
+export type CreatorNameType = "Personal" | "Organizational" | "";
+
+export function emptyCreator(nameType: CreatorNameType = "Personal") {
   return {
     name: "",
     givenName: "",
     familyName: "",
-    nameType: "Personal",
-    nameIdentifiers: [] as ReturnType<typeof emptyNameIdentifier>[],
+    nameType,
+    nameIdentifiers: [emptyNameIdentifier()],
     affiliation: [] as ReturnType<typeof emptyAffiliation>[],
   };
 }
@@ -131,7 +133,7 @@ export function createEmptyDoiFormValues(): DoiFormValues {
     suffix: "",
     state: "draft",
     url: "",
-    creators: [emptyCreator()],
+    creators: [],
     titles: [emptyTitle()],
     publisher: {
       name: "",

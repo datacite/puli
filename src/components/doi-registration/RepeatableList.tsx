@@ -4,14 +4,24 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+export type RepeatableAddAction = {
+  label: string;
+  onClick: () => void;
+};
+
 type RepeatableListProps = {
   title: string;
   description?: React.ReactNode;
   count: number;
   max?: number;
-  emptyLabel: string;
-  addLabel: string;
-  onAdd: () => void;
+  /** Single add action (legacy). Ignored when `addActions` is provided. */
+  emptyLabel?: string;
+  addLabel?: string;
+  onAdd?: () => void;
+  /** Multiple add actions (e.g. Add person / Add organization). */
+  addActions?: RepeatableAddAction[];
+  /** Extra controls rendered to the right of the add buttons. */
+  addActionsExtra?: React.ReactNode;
   showItems: boolean;
   onToggleShow: () => void;
   className?: string;
@@ -26,6 +36,8 @@ export function RepeatableList({
   emptyLabel,
   addLabel,
   onAdd,
+  addActions,
+  addActionsExtra,
   showItems,
   onToggleShow,
   className,
@@ -33,6 +45,38 @@ export function RepeatableList({
 }: RepeatableListProps) {
   const atCap = typeof max === "number" && count >= max;
   const hasItems = count > 0;
+
+  const actions: RepeatableAddAction[] =
+    addActions && addActions.length > 0
+      ? addActions
+      : onAdd
+        ? [
+            {
+              label: hasItems ? (addLabel ?? "Add") : (emptyLabel ?? "Add"),
+              onClick: onAdd,
+            },
+          ]
+        : [];
+
+  const renderAddButtons = (forEmptyState: boolean) => (
+    <div className="flex flex-wrap items-center gap-2">
+      {actions.map((action) => (
+        <Button
+          key={action.label}
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={action.onClick}
+          disabled={!forEmptyState && atCap}
+        >
+          <Plus />
+          {action.label}
+        </Button>
+      ))}
+      {addActionsExtra}
+    </div>
+  );
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
@@ -62,36 +106,13 @@ export function RepeatableList({
         ) : null}
       </div>
 
-      {!hasItems ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={onAdd}
-        >
-          <Plus />
-          {emptyLabel}
-        </Button>
-      ) : null}
+      {!hasItems ? renderAddButtons(true) : null}
 
       {hasItems && showItems ? (
         <div className="flex flex-col gap-4">{children}</div>
       ) : null}
 
-      {hasItems ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={onAdd}
-          disabled={atCap}
-        >
-          <Plus />
-          {addLabel}
-        </Button>
-      ) : null}
+      {hasItems ? renderAddButtons(false) : null}
     </div>
   );
 }
