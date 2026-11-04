@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { DOC_LINKS } from "./constants";
 import { createEmptyDoiFormValues } from "./defaults";
 import { DoiFormProvider } from "./form-context";
+import { normalizeResourceTypes } from "./resource-output";
 import { collectErrorPaths, type DoiFormValues, doiFormSchema } from "./schema";
 import { OptionalFields } from "./sections/OptionalFields";
 import { RecommendedFields } from "./sections/RecommendedFields";
@@ -34,7 +35,8 @@ export function DoiRegistrationForm() {
   );
 
   const onValid = (values: DoiFormValues) => {
-    console.log("DOI registration form submitted (demo):", values);
+    const payload = normalizeResourceTypes(values);
+    console.log("DOI registration form submitted (demo):", payload);
     toast.success("DOI form submitted (demo)", {
       description: "Form data was logged to the browser console.",
     });

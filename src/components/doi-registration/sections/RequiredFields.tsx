@@ -2,7 +2,11 @@
 
 import { FormSection } from "@/components/datacite/FormSection";
 import { CreatorsFields } from "../fields/CreatorsFields";
-import { DoiAndUrlFields, DoiStateFields } from "../fields/DoiIdentityFields";
+import {
+  DoiField,
+  DoiStateFields,
+  UrlField,
+} from "../fields/DoiIdentityFields";
 import { PublisherFields } from "../fields/PublisherFields";
 import { TitlesFields } from "../fields/TitlesFields";
 import {
@@ -12,23 +16,27 @@ import {
 
 export function RequiredFields() {
   return (
-    <FormSection title="Mandatory Metadata">
-      <div className="rounded-lg border border-border bg-background p-4 shadow-xs sm:p-5">
-        <div className="flex flex-col gap-4">
-          <DoiAndUrlFields />
-          <div className="border-t border-border pt-4">
-            <ResourceTypeFields />
-          </div>
-          <div className="grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
-            <PublisherFields />
-            <PublicationYearField />
+    <>
+      <DoiField />
+
+      <FormSection title="Mandatory Metadata">
+        <div className="rounded-lg border border-border bg-background p-4 shadow-xs sm:p-5">
+          <div className="flex flex-col gap-4">
+            <UrlField />
+            <div className="border-t border-border pt-4">
+              <ResourceTypeFields />
+            </div>
+            <div className="grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
+              <PublisherFields />
+              <PublicationYearField />
+            </div>
           </div>
         </div>
-      </div>
 
-      <DoiStateFields />
-      <CreatorsFields />
-      <TitlesFields />
-    </FormSection>
+        <TitlesFields />
+        <CreatorsFields />
+        <DoiStateFields />
+      </FormSection>
+    </>
   );
 }

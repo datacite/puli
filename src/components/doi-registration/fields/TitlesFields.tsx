@@ -36,34 +36,37 @@ export function TitlesFields() {
         {fields.map((field, index) => (
           <RepeatableItem
             key={field.id}
+            className="p-3"
             onRemove={fields.length > 1 ? () => remove(index) : undefined}
           >
-            <FormField
-              label="Title"
-              required
-              error={fieldError(formState.errors, `titles.${index}.title`)}
-            >
-              <Input
-                {...register(`titles.${index}.title`)}
-                placeholder="Title"
-              />
-            </FormField>
-            <FormField label="Title Type">
-              <Select {...register(`titles.${index}.titleType`)}>
-                <option value="">Select Title Type</option>
-                {TITLE_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Language">
-              <Input
-                {...register(`titles.${index}.lang`)}
-                placeholder="Language code"
-              />
-            </FormField>
+            <div className="grid gap-3 sm:grid-cols-[1fr_10rem_7rem]">
+              <FormField
+                label="Title"
+                required
+                error={fieldError(formState.errors, `titles.${index}.title`)}
+              >
+                <Input
+                  {...register(`titles.${index}.title`)}
+                  placeholder="Title"
+                />
+              </FormField>
+              <FormField label="Type">
+                <Select {...register(`titles.${index}.titleType`)}>
+                  <option value="">Type</option>
+                  {TITLE_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField label="Language">
+                <Input
+                  {...register(`titles.${index}.lang`)}
+                  placeholder="e.g. en"
+                />
+              </FormField>
+            </div>
           </RepeatableItem>
         ))}
       </RepeatableList>
