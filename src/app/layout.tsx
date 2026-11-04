@@ -3,6 +3,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import LoadingIndicator from "@/components/LoadingIndicator";
+import { Toaster } from "@/components/ui/sonner";
 import { barlow } from "@/lib/fonts";
 import Footer from "./Footer";
 import Header from "./Header";
@@ -30,6 +31,7 @@ export default function RootLayout({
           </div>
           <Footer />
           <LoadingIndicator />
+          <Toaster />
         </Providers>
         <Analytics />
         <Script id="feedback-button">
