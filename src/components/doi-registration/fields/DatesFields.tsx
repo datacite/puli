@@ -32,36 +32,38 @@ export function DatesFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField
-            label="Date"
-            error={fieldError(formState.errors, `dates.${index}.date`)}
-          >
-            <Input {...register(`dates.${index}.date`)} placeholder="Date" />
-          </FormField>
-          <FormField
-            label="Date Type"
-            description="Type of date."
-            error={fieldError(formState.errors, `dates.${index}.dateType`)}
-          >
-            <Select {...register(`dates.${index}.dateType`)}>
-              <option value="">Select Date Type</option>
-              {DATE_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField
-            label="Date Information"
-            description="Specific information about the date, if appropriate."
-          >
-            <Input
-              {...register(`dates.${index}.dateInformation`)}
-              placeholder="Date Information"
-            />
-          </FormField>
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="grid gap-3 sm:grid-cols-[1fr_10rem_1.2fr]">
+            <FormField
+              label="Date"
+              error={fieldError(formState.errors, `dates.${index}.date`)}
+            >
+              <Input {...register(`dates.${index}.date`)} placeholder="Date" />
+            </FormField>
+            <FormField
+              label="Type"
+              error={fieldError(formState.errors, `dates.${index}.dateType`)}
+            >
+              <Select {...register(`dates.${index}.dateType`)}>
+                <option value="">Type</option>
+                {DATE_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="Information">
+              <Input
+                {...register(`dates.${index}.dateInformation`)}
+                placeholder="Date information"
+              />
+            </FormField>
+          </div>
         </RepeatableItem>
       ))}
     </RepeatableList>

@@ -11,7 +11,7 @@ import { PublisherFields } from "../fields/PublisherFields";
 import { TitlesFields } from "../fields/TitlesFields";
 import {
   PublicationYearField,
-  ResourceTypeFields,
+  ResourceObjectFields,
 } from "../fields/TypesFields";
 
 export function RequiredFields() {
@@ -27,9 +27,9 @@ export function RequiredFields() {
           <div className="flex flex-col gap-4">
             <UrlField />
             <div className="border-t border-border pt-4">
-              <ResourceTypeFields />
+              <ResourceObjectFields />
             </div>
-            <div className="grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
+            <div className="grid items-start gap-4 border-t border-border pt-4 sm:grid-cols-2">
               <PublisherFields />
               <PublicationYearField />
             </div>

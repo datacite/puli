@@ -6,6 +6,7 @@ import { H3 } from "@/components/datacite/Headings";
 import { cn } from "@/lib/utils";
 
 type FormSectionProps = {
+  id?: string;
   title: string;
   description?: React.ReactNode;
   className?: string;
@@ -17,6 +18,7 @@ type FormSectionProps = {
 };
 
 export function FormSection({
+  id,
   title,
   description,
   className,
@@ -29,7 +31,7 @@ export function FormSection({
   const isOpen = collapsible ? open : true;
 
   return (
-    <section className={cn("flex flex-col gap-6", className)}>
+    <section id={id} className={cn("flex flex-col gap-6", className)}>
       <div className="flex flex-col gap-1 border-b border-border pb-3">
         {collapsible ? (
           <button

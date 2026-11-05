@@ -27,7 +27,15 @@ export function FundingReferencesFields() {
   return (
     <RepeatableList
       title="Funding References"
-      description="Information about financial support (funding) for the resource being registered."
+      description={
+        <>
+          Financial support for the resource. Funders:{" "}
+          <DocLink href={DOC_LINKS.crossrefFunders}>
+            Crossref Funder Registry
+          </DocLink>
+          .
+        </>
+      }
       count={fields.length}
       max={REPEATABLE_CAPS.fundingReferences}
       emptyLabel="Add Funding Reference"
@@ -37,81 +45,73 @@ export function FundingReferencesFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField
-            label="Funder Name"
-            description={
-              <>
-                Funder names and identifiers are provided by the{" "}
-                <DocLink href={DOC_LINKS.crossrefFunders}>
-                  Crossref Funder Registry
-                </DocLink>
-                . Enter plain text in this demo.
-              </>
-            }
-            error={fieldError(
-              formState.errors,
-              `fundingReferences.${index}.funderName`,
-            )}
-          >
-            <Input
-              {...register(`fundingReferences.${index}.funderName`)}
-              placeholder="Funder Name"
-            />
-          </FormField>
-          <FormField
-            label="Funder Identifier"
-            description="Uniquely identifies a funding entity."
-          >
-            <Input
-              {...register(`fundingReferences.${index}.funderIdentifier`)}
-            />
-          </FormField>
-          <FormField
-            label="Funder Identifier Type"
-            description="The type of funder identifier, one of Crossref Funder ID, GRID, ISNI, or ROR."
-          >
-            <Select
-              {...register(`fundingReferences.${index}.funderIdentifierType`)}
-            >
-              <option value="">Select Type</option>
-              {FUNDER_IDENTIFIER_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField
-            label="Award Number"
-            description="The code assigned by the funder to a sponsored award (grant)."
-          >
-            <Input {...register(`fundingReferences.${index}.awardNumber`)} />
-          </FormField>
-          <FormField
-            label="Award Title"
-            description="The human readable title or name of the award (grant)."
-          >
-            <Input {...register(`fundingReferences.${index}.awardTitle`)} />
-          </FormField>
-          <FormField
-            label="Award URI"
-            description={
-              <>
-                The URI leading to a page provided by the funder for more
-                information about the award (grant). For example,{" "}
-                <DocLink href={DOC_LINKS.awardUriExample}>
-                  {DOC_LINKS.awardUriExample}
-                </DocLink>
-              </>
-            }
-            error={fieldError(
-              formState.errors,
-              `fundingReferences.${index}.awardUri`,
-            )}
-          >
-            <Input {...register(`fundingReferences.${index}.awardUri`)} />
-          </FormField>
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_10rem]">
+              <FormField
+                label="Funder Name"
+                error={fieldError(
+                  formState.errors,
+                  `fundingReferences.${index}.funderName`,
+                )}
+              >
+                <Input
+                  {...register(`fundingReferences.${index}.funderName`)}
+                  placeholder="Funder Name"
+                />
+              </FormField>
+              <FormField label="Funder ID">
+                <Input
+                  {...register(`fundingReferences.${index}.funderIdentifier`)}
+                  placeholder="Identifier"
+                />
+              </FormField>
+              <FormField label="ID Type">
+                <Select
+                  {...register(
+                    `fundingReferences.${index}.funderIdentifierType`,
+                  )}
+                >
+                  <option value="">Type</option>
+                  {FUNDER_IDENTIFIER_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <FormField label="Award Number">
+                <Input
+                  {...register(`fundingReferences.${index}.awardNumber`)}
+                  placeholder="Award number"
+                />
+              </FormField>
+              <FormField label="Award Title">
+                <Input
+                  {...register(`fundingReferences.${index}.awardTitle`)}
+                  placeholder="Award title"
+                />
+              </FormField>
+              <FormField
+                label="Award URI"
+                error={fieldError(
+                  formState.errors,
+                  `fundingReferences.${index}.awardUri`,
+                )}
+              >
+                <Input
+                  {...register(`fundingReferences.${index}.awardUri`)}
+                  placeholder="https://"
+                />
+              </FormField>
+            </div>
+          </div>
         </RepeatableItem>
       ))}
     </RepeatableList>

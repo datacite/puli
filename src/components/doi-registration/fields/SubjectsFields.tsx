@@ -24,16 +24,16 @@ export function SubjectsFields() {
       description={
         <>
           Subject, keyword, classification code, or key phrase describing the
-          resource. The default subject scheme is provided by the{" "}
+          resource. Default scheme:{" "}
           <a
             href={DOC_LINKS.oecdFos}
             target="_blank"
             rel="noopener noreferrer"
             className="text-datacite-blue-muted underline-offset-2 hover:underline"
           >
-            OECD Fields of Science and Technology (FOS)
+            OECD FOS
           </a>
-          . Enter plain text in this demo.
+          .
         </>
       }
       count={fields.length}
@@ -45,31 +45,37 @@ export function SubjectsFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField label="Subject">
-            <Input
-              {...register(`subjects.${index}.subject`)}
-              placeholder="Subject or keyword"
-            />
-          </FormField>
-          <FormField
-            label="Subject Scheme"
-            description="The name of the subject scheme or classification code or authority if one is used."
-          >
-            <Input {...register(`subjects.${index}.subjectScheme`)} />
-          </FormField>
-          <FormField
-            label="Subject Scheme URI"
-            description="The URI of the subject identifier scheme. For example http://id.loc.gov/authorities/subjects"
-          >
-            <Input {...register(`subjects.${index}.schemeUri`)} />
-          </FormField>
-          <FormField
-            label="Classification Code"
-            description="The classification code used for the subject term in the subject scheme"
-          >
-            <Input {...register(`subjects.${index}.classificationCode`)} />
-          </FormField>
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_0.8fr]">
+            <FormField label="Subject">
+              <Input
+                {...register(`subjects.${index}.subject`)}
+                placeholder="Subject or keyword"
+              />
+            </FormField>
+            <FormField label="Scheme">
+              <Input
+                {...register(`subjects.${index}.subjectScheme`)}
+                placeholder="Subject scheme"
+              />
+            </FormField>
+            <FormField label="Scheme URI">
+              <Input
+                {...register(`subjects.${index}.schemeUri`)}
+                placeholder="https://"
+              />
+            </FormField>
+            <FormField label="Code">
+              <Input
+                {...register(`subjects.${index}.classificationCode`)}
+                placeholder="Code"
+              />
+            </FormField>
+          </div>
         </RepeatableItem>
       ))}
     </RepeatableList>

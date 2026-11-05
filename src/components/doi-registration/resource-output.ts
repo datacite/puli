@@ -1,65 +1,63 @@
 import { RESOURCE_TYPE_GENERAL } from "./constants";
 
-const STANDARD_RESOURCE_OUTPUTS = RESOURCE_TYPE_GENERAL.filter(
-  (type) => type !== "Other",
-);
-
-export { STANDARD_RESOURCE_OUTPUTS };
+/** Controlled vocabulary options for Object Type (resourceTypeGeneral). */
+export const RESOURCE_OBJECT_OPTIONS = [...RESOURCE_TYPE_GENERAL];
 
 /**
- * Maps the user-facing Resource Output value into Kernel-4 fields.
- * Known list values → resourceTypeGeneral only.
- * Anything else → resourceTypeGeneral = Other, resourceType = custom value.
+ * Maps an Object Type selection into resourceTypeGeneral.
+ * Known list values (including Other) are stored as-is.
+ * Anything else → Other (free-text detail belongs in Resource Type).
  */
+export function mapResourceObjectToGeneral(raw: string): string {
+  const value = raw.trim();
+  if (!value) return "";
+
+  const match = RESOURCE_OBJECT_OPTIONS.find(
+    (type) => type.toLowerCase() === value.toLowerCase(),
+  );
+  if (match) return match;
+
+  return "Other";
+}
+
+/** @deprecated Prefer mapResourceObjectToGeneral — kept for submit normalize. */
 export function mapResourceOutputToTypes(raw: string): {
   resourceTypeGeneral: string;
   resourceType: string;
 } {
-  const value = raw.trim();
-  if (!value) {
-    return { resourceTypeGeneral: "", resourceType: "" };
-  }
-
-  const match = STANDARD_RESOURCE_OUTPUTS.find(
-    (type) => type.toLowerCase() === value.toLowerCase(),
-  );
-  if (match) {
-    return { resourceTypeGeneral: match, resourceType: "" };
-  }
-
-  if (value.toLowerCase() === "other") {
-    return { resourceTypeGeneral: "Other", resourceType: "" };
-  }
-
-  return { resourceTypeGeneral: "Other", resourceType: value };
+  return {
+    resourceTypeGeneral: mapResourceObjectToGeneral(raw),
+    resourceType: "",
+  };
 }
 
-/** Reconstruct the user-facing Resource Output value from Kernel-4 fields. */
-export function displayResourceOutput(
-  resourceTypeGeneral: string,
-  resourceType: string,
-): string {
-  if (resourceTypeGeneral === "Other" && resourceType.trim()) {
-    return resourceType;
-  }
+export function displayResourceObject(resourceTypeGeneral: string): string {
   return resourceTypeGeneral;
 }
 
-/** Ensure submitted values follow the Resource Output mapping rules. */
+/** Reconstruct display from Kernel-4 fields (legacy helper). */
+export function displayResourceOutput(
+  resourceTypeGeneral: string,
+  _resourceType: string,
+): string {
+  return displayResourceObject(resourceTypeGeneral);
+}
+
+/**
+ * Ensure resourceTypeGeneral is a known vocabulary value.
+ * Does not overwrite the separate Resource Type free-text field.
+ */
 export function normalizeResourceTypes<
   T extends {
     types: { resourceTypeGeneral: string; resourceType: string };
   },
 >(values: T): T {
-  const display = displayResourceOutput(
-    values.types.resourceTypeGeneral,
-    values.types.resourceType,
-  );
+  const general = mapResourceObjectToGeneral(values.types.resourceTypeGeneral);
   return {
     ...values,
     types: {
       ...values.types,
-      ...mapResourceOutputToTypes(display),
+      resourceTypeGeneral: general,
     },
   };
 }

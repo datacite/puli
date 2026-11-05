@@ -22,7 +22,14 @@ export function GeoLocationsFields() {
   return (
     <RepeatableList
       title="Geolocations"
-      description="Spatial region or named place where the data was gathered or about which the resource is focused."
+      description={
+        <>
+          Spatial region or named place.{" "}
+          <DocLink href={DOC_LINKS.geoPoint}>Point</DocLink>
+          {" · "}
+          <DocLink href={DOC_LINKS.geoBox}>Box</DocLink>
+        </>
+      }
       count={fields.length}
       max={REPEATABLE_CAPS.geoLocations}
       emptyLabel="Add Geolocation"
@@ -32,27 +39,21 @@ export function GeoLocationsFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField
-            label="Geolocation Place"
-            description="Description of a geographic location."
-          >
-            <Input
-              {...register(`geoLocations.${index}.geoLocationPlace`)}
-              placeholder="Geolocation Place"
-            />
-          </FormField>
-
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Geolocation Point</p>
-            <p className="text-sm text-muted-foreground">
-              A point location in space. A point contains a single
-              longitude-latitude pair.{" "}
-              <DocLink href={DOC_LINKS.geoPoint}>More …</DocLink>
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
+              <FormField label="Place">
+                <Input
+                  {...register(`geoLocations.${index}.geoLocationPlace`)}
+                  placeholder="Geolocation place"
+                />
+              </FormField>
               <FormField
-                label="Longitude"
+                label="Point Lon"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.pointLongitude`,
@@ -60,11 +61,11 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.pointLongitude`)}
-                  placeholder="Point Longitude"
+                  placeholder="Longitude"
                 />
               </FormField>
               <FormField
-                label="Latitude"
+                label="Point Lat"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.pointLatitude`,
@@ -72,23 +73,13 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.pointLatitude`)}
-                  placeholder="Point Latitude"
+                  placeholder="Latitude"
                 />
               </FormField>
             </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Geolocation Box</p>
-            <p className="text-sm text-muted-foreground">
-              The spatial limits of a box. A box is defined by two geographic
-              points. Left low corner and right upper corner. Each point is
-              defined by its longitude and latitude.{" "}
-              <DocLink href={DOC_LINKS.geoBox}>More …</DocLink>
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-4">
               <FormField
-                label="West Bound Longitude"
+                label="West"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.westBoundLongitude`,
@@ -96,11 +87,11 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.westBoundLongitude`)}
-                  placeholder="West Longitude"
+                  placeholder="West"
                 />
               </FormField>
               <FormField
-                label="East Bound Longitude"
+                label="East"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.eastBoundLongitude`,
@@ -108,11 +99,11 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.eastBoundLongitude`)}
-                  placeholder="East Longitude"
+                  placeholder="East"
                 />
               </FormField>
               <FormField
-                label="South Bound Latitude"
+                label="South"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.southBoundLatitude`,
@@ -120,11 +111,11 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.southBoundLatitude`)}
-                  placeholder="South Latitude"
+                  placeholder="South"
                 />
               </FormField>
               <FormField
-                label="North Bound Latitude"
+                label="North"
                 error={fieldError(
                   formState.errors,
                   `geoLocations.${index}.northBoundLatitude`,
@@ -132,7 +123,7 @@ export function GeoLocationsFields() {
               >
                 <Input
                   {...register(`geoLocations.${index}.northBoundLatitude`)}
-                  placeholder="North Latitude"
+                  placeholder="North"
                 />
               </FormField>
             </div>

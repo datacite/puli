@@ -31,9 +31,9 @@ export function emptyCreator(nameType: CreatorNameType = "Personal") {
   };
 }
 
-export function emptyContributor() {
+export function emptyContributor(nameType: CreatorNameType = "Personal") {
   return {
-    ...emptyCreator(),
+    ...emptyCreator(nameType),
     contributorType: "",
   };
 }

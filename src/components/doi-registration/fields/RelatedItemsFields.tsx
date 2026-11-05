@@ -93,19 +93,31 @@ function RelatedItemContributors({ itemIndex }: { itemIndex: number }) {
               key={field.id}
               basePath={`relatedItems.${itemIndex}.contributors.${index}`}
               showContributorType
+              nameTypeMode="fixed"
               onRemove={() => remove(index)}
             />
           ))
         : null}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="w-fit"
-        onClick={() => append(emptyContributor())}
-      >
-        Add contributor
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => append(emptyContributor("Personal"))}
+        >
+          Add person
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => append(emptyContributor("Organizational"))}
+        >
+          Add organization
+        </Button>
+      </div>
     </div>
   );
 }
@@ -132,122 +144,124 @@ export function RelatedItemsFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField
-            label="Title"
-            description="One title by which the resource is known."
-            error={fieldError(
-              formState.errors,
-              `relatedItems.${index}.titles.0.title`,
-            )}
-          >
-            <Input
-              {...register(`relatedItems.${index}.titles.0.title`)}
-              placeholder="Title"
-            />
-          </FormField>
-          <FormField
-            label="Related Item Type"
-            description="The type of the Related Item."
-            error={fieldError(
-              formState.errors,
-              `relatedItems.${index}.relatedItemType`,
-            )}
-          >
-            <Select {...register(`relatedItems.${index}.relatedItemType`)}>
-              <option value="">Select Related Item Type</option>
-              {RESOURCE_TYPE_GENERAL.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField
-            label="Relation Type"
-            description="The type of the Relation."
-            error={fieldError(
-              formState.errors,
-              `relatedItems.${index}.relationType`,
-            )}
-          >
-            <Select {...register(`relatedItems.${index}.relationType`)}>
-              <option value="">Select Relation Type</option>
-              {RELATION_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField
-            label="Relation Type Information"
-            description="Text to support the Relation Type."
-          >
-            <Input
-              {...register(`relatedItems.${index}.relationTypeInformation`)}
-            />
-          </FormField>
-          <FormField
-            label="Related Item Identifier"
-            description={
-              <>
-                Must be a globally unique identifier. Visit the DataCite
-                Metadata Schema documentation for{" "}
-                <DocLink href={DOC_LINKS.relatedIdentifierTypes}>
-                  the list of supported unique identifiers.
-                </DocLink>
-              </>
-            }
-          >
-            <Input
-              {...register(`relatedItems.${index}.relatedItemIdentifier`)}
-            />
-          </FormField>
-          <FormField
-            label="Related Identifier Type"
-            description="The type of the Related Identifier."
-          >
-            <Select
-              {...register(`relatedItems.${index}.relatedItemIdentifierType`)}
-            >
-              <option value="">Select Type</option>
-              {RELATED_IDENTIFIER_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Volume" description="Volume of the related item.">
-              <Input {...register(`relatedItems.${index}.volume`)} />
-            </FormField>
-            <FormField
-              label="Issue"
-              description="Issue number or name of the related item."
-            >
-              <Input {...register(`relatedItems.${index}.issue`)} />
-            </FormField>
-            <FormField
-              label="Number"
-              description="Number of the related item e.g. report number of article number."
-            >
-              <Input {...register(`relatedItems.${index}.number`)} />
-            </FormField>
-            <FormField
-              label="Publication Year"
-              description="The year when the resource was or will be made publicly available."
-              error={fieldError(
-                formState.errors,
-                `relatedItems.${index}.publicationYear`,
-              )}
-            >
-              <Input {...register(`relatedItems.${index}.publicationYear`)} />
-            </FormField>
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-[1.4fr_10rem_10rem]">
+              <FormField
+                label="Title"
+                error={fieldError(
+                  formState.errors,
+                  `relatedItems.${index}.titles.0.title`,
+                )}
+              >
+                <Input
+                  {...register(`relatedItems.${index}.titles.0.title`)}
+                  placeholder="Title"
+                />
+              </FormField>
+              <FormField
+                label="Item Type"
+                error={fieldError(
+                  formState.errors,
+                  `relatedItems.${index}.relatedItemType`,
+                )}
+              >
+                <Select {...register(`relatedItems.${index}.relatedItemType`)}>
+                  <option value="">Type</option>
+                  {RESOURCE_TYPE_GENERAL.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField
+                label="Relation"
+                error={fieldError(
+                  formState.errors,
+                  `relatedItems.${index}.relationType`,
+                )}
+              >
+                <Select {...register(`relatedItems.${index}.relationType`)}>
+                  <option value="">Relation</option>
+                  {RELATION_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1.2fr_10rem_1fr]">
+              <FormField
+                label="Identifier"
+                description={
+                  <>
+                    Unique ID —{" "}
+                    <DocLink href={DOC_LINKS.relatedIdentifierTypes}>
+                      supported types
+                    </DocLink>
+                  </>
+                }
+              >
+                <Input
+                  {...register(`relatedItems.${index}.relatedItemIdentifier`)}
+                  placeholder="Identifier"
+                />
+              </FormField>
+              <FormField label="ID Type">
+                <Select
+                  {...register(
+                    `relatedItems.${index}.relatedItemIdentifierType`,
+                  )}
+                >
+                  <option value="">Type</option>
+                  {RELATED_IDENTIFIER_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField label="Relation info">
+                <Input
+                  {...register(
+                    `relatedItems.${index}.relationTypeInformation`,
+                  )}
+                  placeholder="Optional"
+                />
+              </FormField>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <FormField label="Volume">
+                <Input {...register(`relatedItems.${index}.volume`)} />
+              </FormField>
+              <FormField label="Issue">
+                <Input {...register(`relatedItems.${index}.issue`)} />
+              </FormField>
+              <FormField label="Number">
+                <Input {...register(`relatedItems.${index}.number`)} />
+              </FormField>
+              <FormField
+                label="Year"
+                error={fieldError(
+                  formState.errors,
+                  `relatedItems.${index}.publicationYear`,
+                )}
+              >
+                <Input
+                  {...register(`relatedItems.${index}.publicationYear`)}
+                  placeholder="YYYY"
+                />
+              </FormField>
+            </div>
+            <RelatedItemCreators itemIndex={index} />
+            <RelatedItemContributors itemIndex={index} />
           </div>
-          <RelatedItemCreators itemIndex={index} />
-          <RelatedItemContributors itemIndex={index} />
         </RepeatableItem>
       ))}
     </RepeatableList>

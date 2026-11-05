@@ -33,7 +33,7 @@ function CreatorTypeBadge({ nameType }: { nameType: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-medium text-datacite-blue-dark">
       <CircleHelp className="size-4" aria-hidden />
-      Creator
+      Name
     </span>
   );
 }
@@ -45,7 +45,6 @@ type PersonFieldsProps = {
     | `relatedItems.${number}.creators.${number}`
     | `relatedItems.${number}.contributors.${number}`;
   showContributorType?: boolean;
-  /** Creators use fixed mode; contributors keep radios. */
   nameTypeMode?: "radios" | "fixed";
   onRemove?: () => void;
 };
@@ -218,7 +217,7 @@ export function PersonFields({
         <div className="rounded-md border border-dashed border-border/80 bg-muted/30 px-2.5 py-2">
           <div className="mb-1.5">
             <span className="text-xs font-medium text-muted-foreground">
-              Creator identifiers
+              Name identifiers
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -252,7 +251,7 @@ export function PersonFields({
                 className="h-auto w-fit px-0 text-xs text-muted-foreground"
                 onClick={() => appendNameIdentifier(emptyNameIdentifier())}
               >
-                + Another creator identifier
+                + Another name identifier
               </Button>
             ) : null}
           </div>

@@ -30,7 +30,15 @@ export function RelatedIdentifiersFields() {
   return (
     <RepeatableList
       title="Related Identifiers"
-      description="Identifiers of related resources."
+      description={
+        <>
+          Identifiers of related resources. See the{" "}
+          <DocLink href={DOC_LINKS.relatedIdentifierTypes}>
+            supported identifier types
+          </DocLink>
+          .
+        </>
+      }
       count={fields.length}
       max={REPEATABLE_CAPS.relatedIdentifiers}
       emptyLabel="Add Related Identifier"
@@ -46,89 +54,35 @@ export function RelatedIdentifiersFields() {
         );
 
         return (
-          <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-            <FormField
-              label="Related Identifier"
-              description={
-                <>
-                  Must be a globally unique identifier. Visit the DataCite
-                  Metadata Schema documentation for{" "}
-                  <DocLink href={DOC_LINKS.relatedIdentifierTypes}>
-                    the list of supported unique identifiers.
-                  </DocLink>
-                </>
-              }
-            >
-              <Input
-                {...register(`relatedIdentifiers.${index}.relatedIdentifier`)}
-                placeholder="Related Identifier"
-              />
-            </FormField>
-            <FormField
-              label="Related Identifier Type"
-              description="The type of the Related Identifier."
-              error={fieldError(
-                formState.errors,
-                `relatedIdentifiers.${index}.relatedIdentifierType`,
-              )}
-            >
-              <Select
-                {...register(
-                  `relatedIdentifiers.${index}.relatedIdentifierType`,
-                )}
-              >
-                <option value="">Select Type</option>
-                {RELATED_IDENTIFIER_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField
-              label="Relation Type"
-              description="The type of the Relation."
-              error={fieldError(
-                formState.errors,
-                `relatedIdentifiers.${index}.relationType`,
-              )}
-            >
-              <Select {...register(`relatedIdentifiers.${index}.relationType`)}>
-                <option value="">Select Relation Type</option>
-                {RELATION_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField
-              label="Relation Type Information"
-              description="Text to support the Relation Type."
-            >
-              <Input
-                {...register(
-                  `relatedIdentifiers.${index}.relationTypeInformation`,
-                )}
-              />
-            </FormField>
-            {isMetadataRelation ? (
-              <>
+          <RepeatableItem
+            key={field.id}
+            className="p-3"
+            onRemove={() => remove(index)}
+          >
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-[1.2fr_10rem_10rem_1fr]">
+                <FormField label="Identifier">
+                  <Input
+                    {...register(
+                      `relatedIdentifiers.${index}.relatedIdentifier`,
+                    )}
+                    placeholder="Related Identifier"
+                  />
+                </FormField>
                 <FormField
-                  label="Resource Type General"
-                  description="The general type of the related resource."
+                  label="ID Type"
                   error={fieldError(
                     formState.errors,
-                    `relatedIdentifiers.${index}.resourceTypeGeneral`,
+                    `relatedIdentifiers.${index}.relatedIdentifierType`,
                   )}
                 >
                   <Select
                     {...register(
-                      `relatedIdentifiers.${index}.resourceTypeGeneral`,
+                      `relatedIdentifiers.${index}.relatedIdentifierType`,
                     )}
                   >
-                    <option value="">Select Resource Type General</option>
-                    {RESOURCE_TYPE_GENERAL.map((type) => (
+                    <option value="">Type</option>
+                    {RELATED_IDENTIFIER_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {type}
                       </option>
@@ -136,37 +90,81 @@ export function RelatedIdentifiersFields() {
                   </Select>
                 </FormField>
                 <FormField
-                  label="Related Metadata Scheme"
-                  description="The name of the scheme."
-                >
-                  <Input
-                    {...register(
-                      `relatedIdentifiers.${index}.relatedMetadataScheme`,
-                    )}
-                  />
-                </FormField>
-                <FormField
-                  label="Scheme URI"
-                  description="The URI of the relatedMetadataScheme."
+                  label="Relation"
                   error={fieldError(
                     formState.errors,
-                    `relatedIdentifiers.${index}.schemeUri`,
+                    `relatedIdentifiers.${index}.relationType`,
                   )}
                 >
+                  <Select
+                    {...register(`relatedIdentifiers.${index}.relationType`)}
+                  >
+                    <option value="">Relation</option>
+                    {RELATION_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField label="Relation info">
                   <Input
-                    {...register(`relatedIdentifiers.${index}.schemeUri`)}
+                    {...register(
+                      `relatedIdentifiers.${index}.relationTypeInformation`,
+                    )}
+                    placeholder="Optional"
                   />
                 </FormField>
-                <FormField
-                  label="Scheme Type"
-                  description="The type of the relatedMetadataScheme, linked with the schemeURI."
-                >
-                  <Input
-                    {...register(`relatedIdentifiers.${index}.schemeType`)}
-                  />
-                </FormField>
-              </>
-            ) : null}
+              </div>
+
+              {isMetadataRelation ? (
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <FormField
+                    label="Resource Type"
+                    error={fieldError(
+                      formState.errors,
+                      `relatedIdentifiers.${index}.resourceTypeGeneral`,
+                    )}
+                  >
+                    <Select
+                      {...register(
+                        `relatedIdentifiers.${index}.resourceTypeGeneral`,
+                      )}
+                    >
+                      <option value="">Select</option>
+                      {RESOURCE_TYPE_GENERAL.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                  <FormField label="Metadata Scheme">
+                    <Input
+                      {...register(
+                        `relatedIdentifiers.${index}.relatedMetadataScheme`,
+                      )}
+                    />
+                  </FormField>
+                  <FormField
+                    label="Scheme URI"
+                    error={fieldError(
+                      formState.errors,
+                      `relatedIdentifiers.${index}.schemeUri`,
+                    )}
+                  >
+                    <Input
+                      {...register(`relatedIdentifiers.${index}.schemeUri`)}
+                    />
+                  </FormField>
+                  <FormField label="Scheme Type">
+                    <Input
+                      {...register(`relatedIdentifiers.${index}.schemeType`)}
+                    />
+                  </FormField>
+                </div>
+              ) : null}
+            </div>
           </RepeatableItem>
         );
       })}

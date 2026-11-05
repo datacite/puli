@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { DocLink } from "@/components/datacite/DocLink";
-import { FormField } from "@/components/datacite/FormField";
 import { Input } from "@/components/ui/input";
 import { DOC_LINKS, REPEATABLE_CAPS } from "../constants";
 import { useDoiForm } from "../form-context";
@@ -21,7 +20,7 @@ export function SizesFormatsVersionFields() {
     <div className="flex flex-col gap-6">
       <RepeatableList
         title="Sizes"
-        description="Size (e.g. bytes, pages, inches, etc.) or duration (extent), e.g. hours, minutes, days, etc., of the resource."
+        description="Size or duration of the resource."
         count={sizes.fields.length}
         max={REPEATABLE_CAPS.sizes}
         emptyLabel="Add Size"
@@ -31,10 +30,16 @@ export function SizesFormatsVersionFields() {
         onToggleShow={() => setShowSizes((v) => !v)}
       >
         {sizes.fields.map((field, index) => (
-          <RepeatableItem key={field.id} onRemove={() => sizes.remove(index)}>
-            <FormField label="Size">
-              <Input {...register(`sizes.${index}.size`)} placeholder="Size" />
-            </FormField>
+          <RepeatableItem
+            key={field.id}
+            className="p-3"
+            onRemove={() => sizes.remove(index)}
+          >
+            <Input
+              {...register(`sizes.${index}.size`)}
+              placeholder="Size"
+              aria-label="Size"
+            />
           </RepeatableItem>
         ))}
       </RepeatableList>
@@ -43,10 +48,8 @@ export function SizesFormatsVersionFields() {
         title="Formats"
         description={
           <>
-            Technical format of the resource. The default format scheme is
-            provided by the{" "}
-            <DocLink href={DOC_LINKS.ianaMediaTypes}>IANA Media Types</DocLink>.
-            Enter plain text in this demo.
+            Technical format (
+            <DocLink href={DOC_LINKS.ianaMediaTypes}>IANA</DocLink>).
           </>
         }
         count={formats.fields.length}
@@ -58,24 +61,19 @@ export function SizesFormatsVersionFields() {
         onToggleShow={() => setShowFormats((v) => !v)}
       >
         {formats.fields.map((field, index) => (
-          <RepeatableItem key={field.id} onRemove={() => formats.remove(index)}>
-            <FormField label="Format">
-              <Input
-                {...register(`formats.${index}.format`)}
-                placeholder="Format"
-              />
-            </FormField>
+          <RepeatableItem
+            key={field.id}
+            className="p-3"
+            onRemove={() => formats.remove(index)}
+          >
+            <Input
+              {...register(`formats.${index}.format`)}
+              placeholder="Format"
+              aria-label="Format"
+            />
           </RepeatableItem>
         ))}
       </RepeatableList>
-
-      <FormField
-        id="version"
-        label="Version"
-        description="The version number of the resource."
-      >
-        <Input id="version" {...register("version")} placeholder="Version" />
-      </FormField>
     </div>
   );
 }

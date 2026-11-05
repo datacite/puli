@@ -31,30 +31,35 @@ export function AlternateIdentifiersFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField
-            label="Alternate Identifier"
-            error={fieldError(
-              formState.errors,
-              `alternateIdentifiers.${index}.alternateIdentifier`,
-            )}
-          >
-            <Input
-              {...register(`alternateIdentifiers.${index}.alternateIdentifier`)}
-              placeholder="Alternate Identifier"
-            />
-          </FormField>
-          <FormField
-            label="Alternate Identifier Type"
-            description="The type of Alternate Identifier."
-          >
-            <Input
-              {...register(
-                `alternateIdentifiers.${index}.alternateIdentifierType`,
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+            <FormField
+              label="Identifier"
+              error={fieldError(
+                formState.errors,
+                `alternateIdentifiers.${index}.alternateIdentifier`,
               )}
-              placeholder="Alternate Identifier Type"
-            />
-          </FormField>
+            >
+              <Input
+                {...register(
+                  `alternateIdentifiers.${index}.alternateIdentifier`,
+                )}
+                placeholder="Alternate Identifier"
+              />
+            </FormField>
+            <FormField label="Type">
+              <Input
+                {...register(
+                  `alternateIdentifiers.${index}.alternateIdentifierType`,
+                )}
+                placeholder="Type"
+              />
+            </FormField>
+          </div>
         </RepeatableItem>
       ))}
     </RepeatableList>

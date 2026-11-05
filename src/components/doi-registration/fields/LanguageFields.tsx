@@ -11,14 +11,28 @@ export function LanguageFields() {
     <FormField
       id="language"
       label="Language"
-      description="The primary language of the resource. The default Language vocabulary is provided by ISO 639-1. Any new language should be provided using two-letter or three-letter language codes."
+      description="Primary language (ISO 639), e.g. en or eng."
       error={fieldError(formState.errors, "language")}
     >
       <Input
         id="language"
         {...register("language")}
-        placeholder="Language code (e.g. en)"
+        placeholder="e.g. en"
       />
+    </FormField>
+  );
+}
+
+export function VersionField() {
+  const { register } = useDoiForm();
+
+  return (
+    <FormField
+      id="version"
+      label="Version"
+      description="The version number of the resource."
+    >
+      <Input id="version" {...register("version")} placeholder="Version" />
     </FormField>
   );
 }

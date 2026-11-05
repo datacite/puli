@@ -38,6 +38,12 @@ export function FormField({
           </span>
         ) : null}
       </Label>
+      {children}
+      {error ? (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
       {description || docLink ? (
         <p className="text-sm text-muted-foreground">
           {description}
@@ -45,12 +51,6 @@ export function FormField({
           {docLink ? (
             <DocLink href={docLink.href}>{docLink.label}</DocLink>
           ) : null}
-        </p>
-      ) : null}
-      {children}
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
         </p>
       ) : null}
     </div>

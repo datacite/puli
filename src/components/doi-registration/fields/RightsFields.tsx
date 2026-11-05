@@ -24,9 +24,8 @@ export function RightsFields() {
       title="Rights"
       description={
         <>
-          Rights information for the resource. The list of standard licenses is
-          provided by <DocLink href={DOC_LINKS.spdx}>SPDX</DocLink>. Enter plain
-          text in this demo.
+          Rights information for the resource. Standard licenses:{" "}
+          <DocLink href={DOC_LINKS.spdx}>SPDX</DocLink>.
         </>
       }
       count={fields.length}
@@ -38,23 +37,31 @@ export function RightsFields() {
       onToggleShow={() => setShow((v) => !v)}
     >
       {fields.map((field, index) => (
-        <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-          <FormField label="Rights">
-            <Input
-              {...register(`rightsList.${index}.rights`)}
-              placeholder="Rights / license name"
-            />
-          </FormField>
-          <FormField
-            label="Rights URI"
-            description="The URI of the license."
-            error={fieldError(
-              formState.errors,
-              `rightsList.${index}.rightsUri`,
-            )}
-          >
-            <Input {...register(`rightsList.${index}.rightsUri`)} />
-          </FormField>
+        <RepeatableItem
+          key={field.id}
+          className="p-3"
+          onRemove={() => remove(index)}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Rights">
+              <Input
+                {...register(`rightsList.${index}.rights`)}
+                placeholder="Rights / license name"
+              />
+            </FormField>
+            <FormField
+              label="Rights URI"
+              error={fieldError(
+                formState.errors,
+                `rightsList.${index}.rightsUri`,
+              )}
+            >
+              <Input
+                {...register(`rightsList.${index}.rightsUri`)}
+                placeholder="https://"
+              />
+            </FormField>
+          </div>
         </RepeatableItem>
       ))}
     </RepeatableList>

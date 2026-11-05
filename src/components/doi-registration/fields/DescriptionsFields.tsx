@@ -37,35 +37,46 @@ export function DescriptionsFields() {
         const isSeries =
           values?.[index]?.descriptionType === "SeriesInformation";
         return (
-          <RepeatableItem key={field.id} onRemove={() => remove(index)}>
-            <FormField
-              label="Description"
-              description={
-                isSeries
-                  ? "Enter series information in the recommended format of series title, followed by comma and optional volume(issue), firstpage-lastpage"
-                  : "All additional information that does not fit in any of the other categories."
-              }
-            >
-              <Textarea
-                {...register(`descriptions.${index}.description`)}
-                placeholder="Description"
-              />
-            </FormField>
-            <FormField label="Description Type">
-              <Select {...register(`descriptions.${index}.descriptionType`)}>
-                {DESCRIPTION_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Language">
-              <Input
-                {...register(`descriptions.${index}.lang`)}
-                placeholder="Language code"
-              />
-            </FormField>
+          <RepeatableItem
+            key={field.id}
+            className="p-3"
+            onRemove={() => remove(index)}
+          >
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-[12rem_7rem]">
+                <FormField label="Type">
+                  <Select
+                    {...register(`descriptions.${index}.descriptionType`)}
+                  >
+                    {DESCRIPTION_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField label="Language">
+                  <Input
+                    {...register(`descriptions.${index}.lang`)}
+                    placeholder="e.g. en"
+                  />
+                </FormField>
+              </div>
+              <FormField
+                label="Description"
+                description={
+                  isSeries
+                    ? "Series title, volume(issue), firstpage-lastpage"
+                    : undefined
+                }
+              >
+                <Textarea
+                  {...register(`descriptions.${index}.description`)}
+                  placeholder="Description"
+                  className="min-h-16"
+                />
+              </FormField>
+            </div>
           </RepeatableItem>
         );
       })}
