@@ -1,8 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building, Contact, Globe, PackageOpen, Search, Shapes } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  Building,
+  Contact,
+  Globe,
+  PackageOpen,
+  Search,
+  Shapes,
+} from "lucide-react";
+import {
+  useSearchParams as useNextSearchParams,
+  usePathname,
+  useRouter,
+} from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Combobox,
@@ -16,19 +27,26 @@ import {
 } from "@/components/ui/combobox";
 import { InputGroupAddon } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  searchDois,
+  searchEntities,
+  searchOrcid,
+  searchRor,
+} from "@/data/fetch";
+import { useSearchParams } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { searchDois, searchEntities, searchOrcid, searchRor } from "@/data/fetch";
 import type { Entity, ResultListItem } from "@/types";
+import { SEARCH_PARAMETERS } from "@/constants";
 
 function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value);
+  const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
+    const updateValue = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(updateValue);
   }, [value, delay]);
 
-  return debounced;
+  return debouncedValue;
 }
 
 export default function GlobalSearch() {
@@ -36,50 +54,66 @@ export default function GlobalSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const anchorRef = useComboboxAnchor();
-  const [query, setQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchParams.searchQuery);
   const [isInputting, setIsInputting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [highlightedItemValue, setHighlightedItemValue] = useState<string | null>(null);
+  const [highlightedItemValue, setHighlightedItemValue] = useState<
+    string | null
+  >(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (pathname !== "/search") return;
-    const urlQuery = searchParams.get("q") || "";
-    setQuery(urlQuery);
-    setIsInputting(false);
-  }, [pathname, searchParams]);
+  const rawDebouncedQuery = useDebouncedValue(searchQuery, 300);
+  const debouncedQuery = rawDebouncedQuery.trim();
 
-  const debouncedQuery = useDebouncedValue(query, 300);
-  const currentAdvancedSearch =
-    pathname === "/search" &&
-    (searchParams.get("advancedSearch") === "true" || searchParams.get("advancedSearch") === "1");
-  const trimmedQuery = debouncedQuery.trim();
-  const searchEnabled = trimmedQuery.length > 0;
+  const nextSearchParams = new URLSearchParams(useNextSearchParams());
+
+  const onSearchQueryChange = useMemo(
+    () => (updatedQuery: string) => {
+      const searchParams = new URLSearchParams(nextSearchParams);
+
+      // Update the search query parameter
+      updatedQuery
+        ? searchParams.set(SEARCH_PARAMETERS.SEARCH, updatedQuery)
+        : searchParams.delete(SEARCH_PARAMETERS.SEARCH);
+
+      router.replace(`${pathname}?${searchParams.toString()}`);
+    },
+    [pathname, router, nextSearchParams],
+  );
+
+  useEffect(
+    () => onSearchQueryChange(rawDebouncedQuery),
+    [rawDebouncedQuery, onSearchQueryChange],
+  );
+
+  const currentAdvancedSearch = pathname === "/" && searchParams.advancedSearch;
+  const searchEnabled = debouncedQuery.length > 0;
 
   const doisQuery = useQuery({
-    queryKey: ["global-search", "dois", trimmedQuery, currentAdvancedSearch],
-    queryFn: () => searchDois(trimmedQuery, { advancedSearch: currentAdvancedSearch }),
+    queryKey: ["global-search", "dois", debouncedQuery, currentAdvancedSearch],
+    queryFn: () =>
+      searchDois(debouncedQuery, { advancedSearch: currentAdvancedSearch }),
     enabled: searchEnabled,
     staleTime: 30 * 1000,
   });
 
   const entitiesQuery = useQuery({
-    queryKey: ["global-search", "entities", trimmedQuery],
-    queryFn: () => searchEntities(trimmedQuery),
+    queryKey: ["global-search", "entities", debouncedQuery],
+    queryFn: () => searchEntities(debouncedQuery),
     enabled: searchEnabled,
     staleTime: 30 * 1000,
   });
 
   const rorQuery = useQuery({
-    queryKey: ["global-search", "ror", trimmedQuery],
-    queryFn: () => searchRor(trimmedQuery),
+    queryKey: ["global-search", "ror", debouncedQuery],
+    queryFn: () => searchRor(debouncedQuery),
     enabled: searchEnabled,
     staleTime: 30 * 1000,
   });
 
   const orcidQuery = useQuery({
-    queryKey: ["global-search", "orcid", trimmedQuery],
-    queryFn: () => searchOrcid(trimmedQuery),
+    queryKey: ["global-search", "orcid", debouncedQuery],
+    queryFn: () => searchOrcid(debouncedQuery),
     enabled: searchEnabled,
     staleTime: 30 * 1000,
   });
@@ -107,12 +141,14 @@ export default function GlobalSearch() {
   const organizationResults = useMemo<ResultListItem[]>(
     () =>
       searchEnabled
-        ? ((entitiesQuery.data?.providers || []).slice(0, 3).map((entity: Entity) => ({
-          id: entity.id,
-          title: entity.name,
-          href: `/org-repo/${entity.id}`,
-          subtitle: entity.id,
-        })))
+        ? (entitiesQuery.data?.providers || [])
+          .slice(0, 3)
+          .map((entity: Entity) => ({
+            id: entity.id,
+            title: entity.name,
+            href: `/org-repo/${entity.id}`,
+            subtitle: entity.id,
+          }))
         : [],
     [searchEnabled, entitiesQuery.data],
   );
@@ -120,12 +156,14 @@ export default function GlobalSearch() {
   const repositoryResults = useMemo<ResultListItem[]>(
     () =>
       searchEnabled
-        ? ((entitiesQuery.data?.clients || []).slice(0, 3).map((entity: Entity) => ({
-          id: entity.id,
-          title: entity.name,
-          href: `/org-repo/${entity.id}`,
-          subtitle: entity.id,
-        })))
+        ? (entitiesQuery.data?.clients || [])
+          .slice(0, 3)
+          .map((entity: Entity) => ({
+            id: entity.id,
+            title: entity.name,
+            href: `/org-repo/${entity.id}`,
+            subtitle: entity.id,
+          }))
         : [],
     [searchEnabled, entitiesQuery.data],
   );
@@ -177,9 +215,7 @@ export default function GlobalSearch() {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       const isTypingTarget =
-        tag === "input" ||
-        tag === "textarea" ||
-        target?.isContentEditable;
+        tag === "input" || tag === "textarea" || target?.isContentEditable;
 
       if (isTypingTarget) return;
 
@@ -256,12 +292,14 @@ export default function GlobalSearch() {
     return Object.fromEntries(entries);
   }, [sections]);
 
-  const isSearchActive = Boolean(isInputting && query.trim());
+  const isSearchActive = Boolean(isInputting && searchQuery.trim());
 
   function handleSearchInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key !== "Enter") return;
 
-    const highlightedHref = highlightedItemValue ? optionHrefByValue[highlightedItemValue] : null;
+    const highlightedHref = highlightedItemValue
+      ? optionHrefByValue[highlightedItemValue]
+      : null;
     if (highlightedHref) {
       e.preventDefault();
       router.push(highlightedHref);
@@ -271,7 +309,7 @@ export default function GlobalSearch() {
 
     e.preventDefault();
     const next = new URLSearchParams();
-    next.set("q", query.trim());
+    next.set(SEARCH_PARAMETERS.SEARCH, searchQuery.trim());
 
     if (pathname === "/search") {
       const activeTab = searchParams.get("tab");
@@ -285,7 +323,7 @@ export default function GlobalSearch() {
 
   function handleSeeAllClick(tabValue: string) {
     const next = new URLSearchParams();
-    next.set("q", query);
+    next.set(SEARCH_PARAMETERS.SEARCH, searchQuery);
     next.set("tab", tabValue);
     if (currentAdvancedSearch) next.set("advancedSearch", "true");
     router.push(`/search?${next.toString()}`);
@@ -295,12 +333,17 @@ export default function GlobalSearch() {
   return (
     <div className="relative w-full max-w-2xl">
       {isSearchActive ? (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 bg-slate-900/20" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-40 bg-slate-900/20"
+        />
       ) : null}
       <div className="relative z-50">
         <Combobox
           open={isSearchActive}
-          onItemHighlighted={(value) => setHighlightedItemValue((value as string | undefined) ?? null)}
+          onItemHighlighted={(value) =>
+            setHighlightedItemValue((value as string | undefined) ?? null)
+          }
           onOpenChange={(newOpen) => {
             if (!newOpen) {
               setIsInputting(false);
@@ -312,7 +355,7 @@ export default function GlobalSearch() {
             <ComboboxInput
               ref={inputRef}
               placeholder="Search for DOIs, Organizations, Repositories, ROR IDs, or ORCID iDs…"
-              value={query}
+              value={searchQuery}
               onFocus={() => {
                 setIsFocused(true);
                 setIsInputting(true);
@@ -320,7 +363,7 @@ export default function GlobalSearch() {
               onBlur={() => setIsFocused(false)}
               onChange={(e) => {
                 setIsInputting(true);
-                setQuery(e.target.value);
+                setSearchQuery(e.target.value);
               }}
               onKeyDown={handleSearchInputKeyDown}
               showTrigger={false}
@@ -332,7 +375,9 @@ export default function GlobalSearch() {
               <div
                 className={cn(
                   "pointer-events-none absolute inset-y-0 right-3 flex items-center",
-                  isFocused ? "text-datacite-blue-dark" : "text-muted-foreground",
+                  isFocused
+                    ? "text-datacite-blue-dark"
+                    : "text-muted-foreground",
                 )}
               >
                 <span className="inline-flex items-center gap-1.5 rounded-[60px] bg-gray-50 px-2 py-0.5 border text-xs font-medium leading-none">
@@ -354,16 +399,25 @@ export default function GlobalSearch() {
             >
               <ComboboxList className="max-h-[calc(var(--available-height)-0.5rem)] overflow-y-auto">
                 {sections.map((section, index) => (
-                  <div key={section.key} className={index > 0 ? "border-t border-gray-200" : undefined}>
+                  <div
+                    key={section.key}
+                    className={
+                      index > 0 ? "border-t border-gray-200" : undefined
+                    }
+                  >
                     <ComboboxGroup className="py-2">
                       <ComboboxLabel className="px-4 text-xs font-semibold text-muted-foreground/80">
                         <div className="flex items-center justify-between gap-3">
                           <span>{section.label}</span>
                           {!section.loading && section.items.length === 0 ? (
-                            <span className="text-[11px] font-normal text-muted-foreground">No results</span>
+                            <span className="text-[11px] font-normal text-muted-foreground">
+                              No results
+                            </span>
                           ) : !section.loading && section.items.length > 0 ? (
                             <button
-                              onClick={() => handleSeeAllClick(section.tabValue)}
+                              onClick={() =>
+                                handleSeeAllClick(section.tabValue)
+                              }
                               className="flex items-center gap-1 text-[11px] font-semibold text-datacite-blue-dark hover:text-datacite-blue-light transition-colors"
                             >
                               See all
@@ -377,19 +431,23 @@ export default function GlobalSearch() {
                             <Spinner className="size-4" />
                           </div>
                         ) : section.items.length > 0 ? (
-                            <div className="space-y-0.5">
+                          <div className="space-y-0.5">
                             {section.items.map((item) => (
-                                <ComboboxItem
+                              <ComboboxItem
                                 key={item.id}
-                                  value={`${section.key}:${item.id}`}
-                                  render={<a href={item.href} />}
-                                  className="block cursor-pointer rounded-sm py-1.5 px-2 pr-2 text-sm outline-hidden overflow-hidden [&_[data-slot=combobox-item-indicator]]:hidden"
+                                value={`${section.key}:${item.id}`}
+                                render={<a href={item.href} />}
+                                className="block cursor-pointer rounded-sm py-1.5 px-2 pr-2 text-sm outline-hidden overflow-hidden [&_[data-slot=combobox-item-indicator]]:hidden"
                               >
                                 <div className="flex items-start gap-3">
-                                  <span className="shrink-0 pt-1 text-datacite-blue-dark">{section.icon}</span>
+                                  <span className="shrink-0 pt-1 text-datacite-blue-dark">
+                                    {section.icon}
+                                  </span>
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline gap-3">
-                                      <div className="min-w-0 flex-1 truncate font-semibold text-foreground">{item.title}</div>
+                                      <div className="min-w-0 flex-1 truncate font-semibold text-foreground">
+                                        {item.title}
+                                      </div>
                                       {item.subtitle && (
                                         <div className="shrink-0 text-right text-xs text-muted-foreground line-clamp-1 truncate">
                                           {item.subtitle}
@@ -401,7 +459,9 @@ export default function GlobalSearch() {
                                         {item.secondaryLine}
                                       </div>
                                     ) : null}
-                                    {item.badge && <div className="mt-1">{item.badge}</div>}
+                                    {item.badge && (
+                                      <div className="mt-1">{item.badge}</div>
+                                    )}
                                   </div>
                                 </div>
                               </ComboboxItem>
@@ -420,3 +480,4 @@ export default function GlobalSearch() {
     </div>
   );
 }
+

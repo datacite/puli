@@ -1,8 +1,7 @@
 "use client";
 
-import { type LegendProps, Cell, Pie, PieChart } from "recharts";
 import { RESOURCE_TYPE } from "maltipoo";
-import { type LegendProps, Pie, PieChart } from "recharts";
+import { Cell, type LegendProps, Pie, PieChart } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,

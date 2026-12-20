@@ -77,11 +77,13 @@ export const CHART = {
 };
 
 // URL Search Parameters
+const SEARCH = "search";
 const QUERY = "query";
 const REGISTRATION_YEAR = "registrationYear";
 const RESOURCE_TYPE = "resourceType";
 
 export const SEARCH_PARAMETERS = {
+  SEARCH,
   QUERY,
   REGISTRATION_YEAR,
   RESOURCE_TYPE,

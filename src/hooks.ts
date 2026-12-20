@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery as useTanstackQuery } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams as useNextSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FILTERS, SEARCH_PARAMETERS } from "@/constants";
 import type { Entity, Filters } from "@/types";
@@ -26,7 +26,7 @@ export function useDebounce<T>(
 }
 
 export function useFilters() {
-  const searchParams = useSearchParams();
+  const searchParams = useNextSearchParams();
 
   const openSearchQuery = Object.values(SEARCH_PARAMETERS)
     .filter((f) => searchParams.has(f))
@@ -39,6 +39,17 @@ export function useFilters() {
     resourceType: searchParams.get(SEARCH_PARAMETERS.RESOURCE_TYPE),
     openSearchQuery,
   } satisfies Filters;
+}
+
+export function useSearchParams() {
+  const searchParams = useNextSearchParams();
+  const advancedSearch = searchParams.get(SEARCH_PARAMETERS.SEARCH);
+
+  return {
+    searchQuery: searchParams.get(SEARCH_PARAMETERS.SEARCH) || "",
+    query: searchParams.get(SEARCH_PARAMETERS.QUERY),
+    advancedSearch: !!searchParams.get(SEARCH_PARAMETERS.SEARCH),
+  };
 }
 
 export function useQuery<R>(
