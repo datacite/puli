@@ -116,7 +116,7 @@ export default function OrgRepoPageClient({
         icon: <MousePointerClick className="size-4 shrink-0" />,
         content: (
           <Suspense>
-            <ResolutionReports />
+            <ResolutionReports entity={dashboardEntity} />
           </Suspense>
         ),
       },
@@ -148,7 +148,7 @@ export default function OrgRepoPageClient({
         icon: <KeyRound className="size-4 shrink-0" />,
         content: <Suspense></Suspense>,
       },
-    ],
+    ].filter((tab) => dashboardEntity.type !== "consortium" || tab.value !== "resolution-metrics"),
     [dashboardEntity, entityLabel, entityQuery, id],
   );
 

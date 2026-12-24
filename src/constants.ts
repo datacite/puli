@@ -4,7 +4,7 @@ export const ALL_OF_DATACITE_ID = "_all" as const;
 export const ALL_OF_DATACITE_NAME = "All of DataCite" as const;
 
 // URLs
-const API_URL_DATACITE_STAGE = "https://api.stage.datacite.org";
+export const API_URL_DATACITE_STAGE = "https://api.stage.datacite.org";
 const COMMONS_URL_STAGE = "https://commons.stage.datacite.org";
 
 export const API_URL_DATACITE =
@@ -405,18 +405,6 @@ export const RESOURCE_TYPE_FIELDS = {
 export const RESOLUTION_REPORTS = {
   PREFIX_PARAM: "prefix",
   REPORT_PARAM: "report",
-  PREFIX_OPTIONS: [
-    {
-      prefix: "10.11570",
-      repositoryName: "Example University Library",
-      repositoryId: "UNI.ID",
-    },
-    {
-      prefix: "10.82206",
-      repositoryName: "Data Repo",
-      repositoryId: "DATA.REPO",
-    },
-  ],
   CHART_MODES: [
     { value: "total-resolutions", label: "Total DOI Resolutions" },
     { value: "unique-dois", label: "Resolutions of Unique DOIs" },

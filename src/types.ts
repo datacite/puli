@@ -392,7 +392,7 @@ export type ResolutionReportTopSuccessfulDoi = {
 export type ResolutionReportFailedDoi = {
   doi: string;
   resolutionCount: number;
-  top5FailedReferrers: string[];
+  topFailedReferrers: string[];
 };
 
 export type ResolutionReportAttributes = {
@@ -416,7 +416,7 @@ export type ResolutionReport = {
 
 export type ResolutionReportSummary = {
   id: string;
-  type: "resolution-reports";
+  type: "resolution_report";
   attributes: ResolutionReportSummaryAttributes;
 };
 
@@ -434,8 +434,6 @@ export type ResolutionReportDocument = {
 // Resolution Reports Component Types
 export type PrefixOption = {
   prefix: string;
-  repositoryName: string;
-  repositoryId: string;
 };
 
 export type ReportOption = {

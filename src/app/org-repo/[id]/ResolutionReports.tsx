@@ -18,15 +18,18 @@ import { TrendChart } from "@/components/resolution-reports/TrendChart";
 import { SummaryStatsBox } from "@/components/resolution-reports/SummaryStatsBox";
 import { ReportSelector } from "@/components/resolution-reports/ReportSelector";
 import {
+  useEntityPrefixes,
   useResolutionReportDetail,
   useResolutionReportSummaries,
 } from "@/data/resolution-reports";
 import { RESOLUTION_REPORTS } from "@/constants";
 import { buildTrendData } from "@/components/resolution-reports/utils";
-import type { ChartMode, PrefixOption, ReportOption } from "@/types";
+import { asNumber } from "@/util";
+import type { ChartMode, Entity, PrefixOption, ReportOption } from "@/types";
 
 const PREFIX_PARAM = RESOLUTION_REPORTS.PREFIX_PARAM;
 const REPORT_PARAM = RESOLUTION_REPORTS.REPORT_PARAM;
+const MAX_DISPLAY_ROWS = 5_000;
 
 function buildPrefixUrl(
   pathname: string,
@@ -35,6 +38,9 @@ function buildPrefixUrl(
 ): string {
   const nextParams = new URLSearchParams(searchParams.toString());
   nextParams.set(PREFIX_PARAM, prefix);
+  if (searchParams.has(PREFIX_PARAM) && searchParams.get(PREFIX_PARAM) !== prefix) {
+    nextParams.delete(REPORT_PARAM);
+  }
   return `${pathname}?${nextParams.toString()}`;
 }
 
@@ -48,7 +54,7 @@ function buildReportUrl(
   return `${pathname}?${nextParams.toString()}`;
 }
 
-export default function ResolutionReports() {
+export default function ResolutionReports({ entity }: { entity: Entity }) {
   const [chartMode, setChartMode] = useState<ChartMode>("total-resolutions");
 
   const router = useRouter();
@@ -57,28 +63,19 @@ export default function ResolutionReports() {
 
   const selectedPrefix = searchParams.get(PREFIX_PARAM);
   const selectedReportId = searchParams.get(REPORT_PARAM);
-  const prefixCount = searchParams.get("prefix-count");
-
-  const filteredPrefixOptions = useMemo(() => {
-    const maxPrefixOptions = 2;
-    const parsedCount = prefixCount ? Number.parseInt(prefixCount, 10) : Number.NaN;
-    const count = Number.isFinite(parsedCount)
-      ? Math.min(Math.max(parsedCount, 1), maxPrefixOptions)
-      : RESOLUTION_REPORTS.PREFIX_OPTIONS.length;
-
-    return RESOLUTION_REPORTS.PREFIX_OPTIONS.slice(0, count);
-  }, [prefixCount]);
+  const { data: prefixOptions = [], isLoading: isPrefixLoading, isError: isPrefixError } =
+    useEntityPrefixes(entity);
 
   const selectedOption = useMemo(
     () => (
-      filteredPrefixOptions.find((option) => option.prefix === selectedPrefix) ??
-      filteredPrefixOptions[0]
+      prefixOptions.find((option) => option.prefix === selectedPrefix) ??
+      prefixOptions[0]
     ),
-    [filteredPrefixOptions, selectedPrefix],
+    [prefixOptions, selectedPrefix],
   );
 
   // Fetch summaries
-  const { data, isLoading, isError } = useResolutionReportSummaries(selectedOption.prefix);
+  const { data, isLoading, isError } = useResolutionReportSummaries(selectedOption?.prefix ?? "");
 
   // Derive report options and selected report
   const reportOptions = useMemo(() => {
@@ -114,16 +111,18 @@ export default function ResolutionReports() {
 
   // Sync URL when prefix changes
   useEffect(() => {
+    if (!selectedOption) return;
     if (selectedPrefix === selectedOption.prefix) return;
     router.replace(
       buildPrefixUrl(pathname, new URLSearchParams(searchParams.toString()), selectedOption.prefix),
       { scroll: false },
     );
-  }, [selectedOption.prefix, selectedPrefix, pathname, searchParams, router]);
+  }, [selectedOption, selectedPrefix, pathname, searchParams, router]);
 
   // Sync URL when report changes
   useEffect(() => {
     if (!selectedReport) return;
+    if (selectedPrefix !== selectedOption?.prefix) return;
     if (selectedReportId === selectedReport.id) return;
 
     router.replace(
@@ -134,40 +133,46 @@ export default function ResolutionReports() {
       ),
       { scroll: false },
     );
-  }, [selectedReport, selectedReportId, pathname, searchParams, router]);
+  }, [selectedOption, selectedPrefix, selectedReport, selectedReportId, pathname, searchParams, router]);
 
   const chartData = useMemo(() => buildTrendData(data?.data ?? []), [data?.data]);
 
-  const successfulDoiRows = fullReportDetail?.attributes.topSuccessfulDois.map((doi) => ({
-    rowId: doi.doi,
-    doi: (
-      <Link
-        href={`/dois/${doi.doi}?tab=resolution-metrics`}
-        className="inline-flex items-center gap-1 font-bold text-datacite-blue-dark transition-colors hover:text-datacite-blue-light"
-      >
-        {doi.doi}
-        <ArrowRight className="size-3.5" />
-      </Link>
-    ),
-    resolutionCount: doi.resolutionCount,
-  })) ?? [];
+  const {
+    successfulDoiRows,
+    successfulDoiExportRows,
+    failedDoiRows,
+    failedDoiExportRows,
+  } = useMemo(() => {
+    const successfulDois = fullReportDetail?.attributes.topSuccessfulDois ?? [];
+    const failedDois = fullReportDetail?.attributes.failedDois ?? [];
+    const failedExportRows = failedDois.map((doi) => ({
+      doi: doi.doi,
+      resolutionCount: doi.resolutionCount,
+      topReferrers: doi.topFailedReferrers?.join(", ") || "—",
+    }));
 
-  const successfulDoiExportRows = fullReportDetail?.attributes.topSuccessfulDois.map((doi) => ({
-    doi: doi.doi,
-    resolutionCount: doi.resolutionCount,
-  })) ?? [];
-
-  const failedDoiRows = fullReportDetail?.attributes.failedDois.map((doi) => ({
-    doi: doi.doi,
-    resolutionCount: doi.resolutionCount,
-    topReferrers: doi.top5FailedReferrers?.join(", ") || "—",
-  })) ?? [];
-
-  const failedDoiExportRows = fullReportDetail?.attributes.failedDois.map((doi) => ({
-    doi: doi.doi,
-    resolutionCount: doi.resolutionCount,
-    topReferrers: doi.top5FailedReferrers?.join(", ") || "—",
-  })) ?? [];
+    return {
+      successfulDoiRows: successfulDois.slice(0, MAX_DISPLAY_ROWS).map((doi) => ({
+        rowId: doi.doi,
+        doi: (
+          <Link
+            href={`/dois/${doi.doi}?tab=resolution-metrics`}
+            className="inline-flex items-center gap-1 font-bold text-datacite-blue-dark transition-colors hover:text-datacite-blue-light"
+          >
+            {doi.doi}
+            <ArrowRight className="size-3.5" />
+          </Link>
+        ),
+        resolutionCount: doi.resolutionCount,
+      })),
+      successfulDoiExportRows: successfulDois.map((doi) => ({
+        doi: doi.doi,
+        resolutionCount: doi.resolutionCount,
+      })),
+      failedDoiRows: failedExportRows.slice(0, MAX_DISPLAY_ROWS),
+      failedDoiExportRows: failedExportRows,
+    };
+  }, [fullReportDetail]);
 
   const csvMonth = fullReportDetail?.attributes.period || "report";
 
@@ -192,23 +197,39 @@ export default function ResolutionReports() {
     );
   };
 
+  if (entity.role !== "client" && entity.role !== "provider") {
+    return <div className="text-sm text-muted-foreground">Resolution reports are not available for this entity.</div>;
+  }
+
+  if (isPrefixLoading) {
+    return <div className="flex h-16 items-center justify-center"><Spinner className="text-muted-foreground" /></div>;
+  }
+
+  if (isPrefixError) {
+    return <div className="text-sm text-muted-foreground">Unable to load prefixes.</div>;
+  }
+
+  if (!selectedOption) {
+    return <div className="text-sm text-muted-foreground">No prefixes are available for this entity.</div>;
+  }
+
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Prefix Selector */}
-      {filteredPrefixOptions.length > 1 ? (
+      {prefixOptions.length > 1 ? (
         <PrefixSelector
           selectedOption={selectedOption}
-          options={filteredPrefixOptions}
+          options={prefixOptions}
           onSelect={handlePrefixSelect}
           isLoading={isLoading}
         />
       ) : null}
 
-      <Card className="border bg-white shadow-sm flex flex-col gap-8 py-6">
-        <CardHeader className="px-6">
-          <div className="flex flex-col gap-3">
+      <Card className="min-w-0 border bg-white shadow-sm flex flex-col gap-8 py-6">
+        <CardHeader className="min-w-0 px-6">
+          <div className="flex min-w-0 flex-col gap-3">
             <CardTitle className="min-w-0">
-              <H4>Resolutions Trends</H4>
+              <H4>Resolutions trends</H4>
             </CardTitle>
             <TrendChart
               data={chartData}
@@ -222,11 +243,11 @@ export default function ResolutionReports() {
         </CardHeader>
       </Card>
 
-      <Card className="border bg-white shadow-sm flex flex-col gap-8 py-6">
-        <CardHeader className="px-6">
-          <div className="flex items-center gap-4">
+      <Card className="border bg-white shadow-sm flex flex-col gap-0 py-0">
+        <CardHeader className="px-6 py-4">
+          <div className="flex flex-wrap items-center gap-4">
             <CardTitle className="min-w-0">
-              <H4>Resolution Reports By Month</H4>
+              <H4 className="font-semibold text-datacite-blue-dark">Resolutions in</H4>
             </CardTitle>
             <ReportSelector
               selectedReport={selectedReport}
@@ -237,7 +258,7 @@ export default function ResolutionReports() {
           </div>
         </CardHeader>
 
-        <CardContent className="px-6">
+        <CardContent className="px-0">
           {isLoading || isDetailLoading ? (
             <div className="flex h-16 items-center justify-center">
               <Spinner className="mx-auto my-auto text-muted-foreground" />
@@ -255,66 +276,51 @@ export default function ResolutionReports() {
               Unable to load the selected report.
             </div>
           ) : selectedReport && fullReportDetail ? (
-            <div className="space-y-8">
-              {/* Summary Stats */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <SummaryStatsBox
-                  title="Total DOI Resolutions"
-                  mainValue={fullReportDetail.attributes.summaryMetrics.totalAttemptedResolutions}
-                  stats={[
-                    {
-                      label: "Successful Resolutions",
-                      value: fullReportDetail.attributes.summaryMetrics.successfulResolutions,
-                    },
-                    {
-                      label: "Failed Resolutions",
-                      value: fullReportDetail.attributes.summaryMetrics.failedResolutions,
-                    },
-                  ]}
-                />
-                <SummaryStatsBox
-                  title="Unique DOIs Resolved"
-                  mainValue={fullReportDetail.attributes.summaryMetrics.totalUniqueDois}
-                  stats={[
-                    {
-                      label: "Unique DOIs Successfully Resolved",
-                      value: fullReportDetail.attributes.summaryMetrics.uniqueDoiSuccesses,
-                    },
-                    {
-                      label: "Unique DOIs Failed to Resolve",
-                      value: fullReportDetail.attributes.summaryMetrics.uniqueDoiFailures,
-                    },
-                  ]}
-                />
+            <>
+              <SummaryStatsBox metrics={fullReportDetail.attributes.summaryMetrics} />
+              <div className="space-y-8 px-6 py-6">
+                <div className="space-y-2">
+                  <ScrollableTable
+                    title="Most resolved DOIs"
+                    columns={[
+                      { header: "DOI", accessor: "doi" },
+                      { header: "Resolutions", accessor: "resolutionCount", className: "text-right" },
+                    ]}
+                    data={successfulDoiRows}
+                    rowKey="rowId"
+                    csvFilename={`successful-dois-${csvMonth}.csv`}
+                    csvRows={successfulDoiExportRows}
+                    maxHeight="h-100"
+                  />
+                  {successfulDoiExportRows.length > MAX_DISPLAY_ROWS ? (
+                    <p className="text-sm text-muted-foreground">
+                      Showing the first {asNumber(MAX_DISPLAY_ROWS)} of {asNumber(successfulDoiExportRows.length)} rows. Export the CSV for all rows.
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <ScrollableTable
+                    title="Failed resolutions"
+                    columns={[
+                      { header: "DOI", accessor: "doi" },
+                      { header: "Resolutions", accessor: "resolutionCount", className: "text-right" },
+                      { header: "Top Referrers", accessor: "topReferrers" },
+                    ]}
+                    data={failedDoiRows}
+                    rowKey="doi"
+                    csvFilename={`failed-doi-resolutions-${csvMonth}.csv`}
+                    csvRows={failedDoiExportRows}
+                    maxHeight="h-100"
+                  />
+                  {failedDoiExportRows.length > MAX_DISPLAY_ROWS ? (
+                    <p className="text-sm text-muted-foreground">
+                      Showing the first {asNumber(MAX_DISPLAY_ROWS)} of {asNumber(failedDoiExportRows.length)} rows. Export the CSV for all rows.
+                    </p>
+                  ) : null}
+                </div>
               </div>
-
-              <ScrollableTable
-                title="Top Successfully Resolved DOIs"
-                columns={[
-                  { header: "DOI", accessor: "doi" },
-                  { header: "Resolutions", accessor: "resolutionCount", className: "text-right" },
-                ]}
-                data={successfulDoiRows}
-                rowKey="rowId"
-                csvFilename={`successful-dois-${csvMonth}.csv`}
-                csvRows={successfulDoiExportRows}
-                maxHeight="h-100"
-              />
-
-              <ScrollableTable
-                title="Failed DOI Resolutions"
-                columns={[
-                  { header: "DOI", accessor: "doi" },
-                  { header: "Resolutions", accessor: "resolutionCount", className: "text-right" },
-                  { header: "Top Referrers", accessor: "topReferrers" },
-                ]}
-                data={failedDoiRows}
-                rowKey="doi"
-                csvFilename={`failed-doi-resolutions-${csvMonth}.csv`}
-                csvRows={failedDoiExportRows}
-                maxHeight="h-100"
-              />
-            </div>
+            </>
           ) : null}
         </CardContent>
       </Card>

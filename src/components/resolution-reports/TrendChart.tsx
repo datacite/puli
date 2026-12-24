@@ -1,22 +1,21 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
-  Line,
-  LineChart,
+  Bar,
+  BarChart,
   XAxis,
   YAxis,
 } from "recharts";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   ChartContainer,
+  ChartLegend,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Toolbar, ToolbarGroup } from "@/components/ui/toolbar";
 import { Spinner } from "@/components/ui/spinner";
-import { asNumber } from "@/util";
 import { formatPeriodLabel } from "@/components/resolution-reports/utils";
 import { RESOLUTION_REPORTS } from "@/constants";
 import type { ResolutionTrendPoint, ChartMode } from "@/types";
@@ -28,8 +27,33 @@ const CHART_TOOLTIP_ORDER: Record<string, number> = {
   uniqueDoiFailures: 1,
 };
 
+const axisNumberFormatter = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 type TooltipContentProps = React.ComponentProps<typeof ChartTooltipContent>;
-type TooltipPayload = NonNullable<TooltipContentProps["payload"]>;
+
+function renderTooltipContent(
+  props: Pick<TooltipContentProps, "active" | "label" | "payload">,
+) {
+  const sortedPayload = props.payload?.slice().sort((left, right) => {
+    const leftPriority = CHART_TOOLTIP_ORDER[String(left.dataKey)] ?? Number.MAX_SAFE_INTEGER;
+    const rightPriority = CHART_TOOLTIP_ORDER[String(right.dataKey)] ?? Number.MAX_SAFE_INTEGER;
+    return leftPriority - rightPriority;
+  });
+
+  return (
+    <ChartTooltipContent
+      active={props.active}
+      label={props.label}
+      payload={sortedPayload}
+      className="min-w-[12rem] gap-2 px-3 py-2 text-sm [&>div:last-child]:gap-2"
+      labelFormatter={(label) => formatPeriodLabel(String(label))}
+      labelClassName="text-base"
+    />
+  );
+}
 
 type TrendChartProps = {
   data: ResolutionTrendPoint[];
@@ -48,45 +72,14 @@ export function TrendChart({
   isLoading,
   isError,
 }: TrendChartProps) {
-  function sortTooltipPayload(
-    payload: TooltipContentProps["payload"],
-    displayOrder?: Record<string, number>,
-  ) {
-    if (!displayOrder || !payload) {
-      return payload;
-    }
-
-    return [...payload].sort((left, right) => {
-      const leftPriority = displayOrder[String(left.dataKey)] ?? Number.MAX_SAFE_INTEGER;
-      const rightPriority = displayOrder[String(right.dataKey)] ?? Number.MAX_SAFE_INTEGER;
-      return leftPriority - rightPriority;
-    }) as TooltipPayload;
-  }
+  const [selectedChartReportId, setSelectedChartReportId] = useState<string>();
+  const selectedChartIndex = data.findIndex((point) => point.id === selectedChartReportId);
 
   function handleChartClick(state: { activePayload?: Array<{ payload?: ResolutionTrendPoint }> }) {
     const reportId = state.activePayload?.[0]?.payload?.id;
     if (!reportId) return;
+    setSelectedChartReportId(reportId);
     onSelectReport?.(reportId);
-  }
-
-  function renderTooltipContent(
-    props: Pick<TooltipContentProps, "active" | "label" | "payload">,
-    displayOrder?: Record<string, number>,
-    hideIndicator?: boolean,
-  ) {
-    const sortedPayload = sortTooltipPayload(props.payload, displayOrder);
-
-    return (
-      <ChartTooltipContent
-        active={props.active}
-        label={props.label}
-        payload={sortedPayload}
-        className="min-w-[12rem] gap-2 px-3 py-2 text-sm [&>div:last-child]:gap-2"
-        hideIndicator={hideIndicator}
-        labelFormatter={(label) => formatPeriodLabel(String(label))}
-        labelClassName="text-base"
-      />
-    );
   }
 
   if (isLoading) {
@@ -114,21 +107,21 @@ export function TrendChart({
   }
 
   return (
-    <div className="space-y-3">
-      <Toolbar className="mx-auto w-fit border rounded-[60px] bg-muted p-1 text-datacite-dark-blue">
-        <ToolbarGroup className="flex-nowrap items-center gap-1">
+    <div className="min-w-0 space-y-3">
+      <Toolbar className="mx-auto w-fit max-w-full border rounded-[60px] bg-muted p-1 text-datacite-dark-blue">
+        <ToolbarGroup className="min-w-0 flex-wrap items-center gap-1">
           {RESOLUTION_REPORTS.CHART_MODES.map((option) => {
             const isActive = mode === option.value;
             return (
               <Button
                 key={option.value}
                 type="button"
-                size="sm"
+                size="lg"
                 aria-pressed={isActive}
                 onClick={() => onModeChange(option.value as ChartMode)}
                 className={isActive
-                  ? "rounded-full border bg-white font-semibold text-datacite-dark-blue shadow-xs hover:bg-white/90"
-                  : "rounded-full border border-transparent bg-transparent font-semibold text-muted-foreground shadow-xs hover:bg-white/70 hover:text-foreground"
+                  ? "rounded-full border bg-white font-semibold text-datacite-dark-blue shadow-xs hover:bg-white/90 border border-slate-400"
+                  : "rounded-full border border-transparent bg-transparent font-semibold text-muted-foreground shadow-xs hover:bg-white/70 hover:text-foreground "
                 }
               >
                 {option.label}
@@ -140,101 +133,53 @@ export function TrendChart({
 
       <ChartContainer
         config={RESOLUTION_REPORTS.CHART_CONFIG}
-        className="h-[320px] w-full [&_*]:cursor-pointer"
+        className="aspect-auto h-[320px] w-full min-w-0 [&_*]:cursor-pointer"
       >
-        {mode === "total-resolutions" ? (
-          <AreaChart
-            data={data}
-            margin={{ top: 12, right: 12, left: 12, bottom: 0 }}
-            accessibilityLayer
-            onClick={handleChartClick}
-          >
-            <defs>
-              <linearGradient id="colorSuccessful" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-successfulResolutions)" stopOpacity={0.87}/>
-                <stop offset="95%" stopColor="var(--color-successfulResolutions)" stopOpacity={0.3}/>
-              </linearGradient>
-              <linearGradient id="colorFailed" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-failedResolutions)" stopOpacity={0.87}/>
-                <stop offset="95%" stopColor="var(--color-failedResolutions)" stopOpacity={0.3}/>
-              </linearGradient>
-            </defs>
-            <XAxis
-              dataKey="period"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={24}
-              tickFormatter={formatPeriodLabel}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => asNumber(Number(value))}
-            />
-            <ChartTooltip
-              content={(props) => renderTooltipContent(props, CHART_TOOLTIP_ORDER)}
-            />
-            <Area
-              type="monotone"
-              dataKey="failedResolutions"
-              stackId="resolution-status"
-              strokeWidth={0}
-              fill="url(#colorFailed)"
-              dot={{ r: 4, fill: "var(--color-failedResolutions)" }}
-            />
-            <Area
-              type="monotone"
-              dataKey="successfulResolutions"
-              stackId="resolution-status"
-              strokeWidth={0}
-              fill="url(#colorSuccessful)"
-              dot={{ r: 4, fill: "var(--color-successfulResolutions)" }}
-            />
-          </AreaChart>
-        ) : (
-          <LineChart
-            data={data}
-            margin={{ top: 12, right: 12, left: 12, bottom: 0 }}
-            accessibilityLayer
-            onClick={handleChartClick}
-          >
-            <XAxis
-              dataKey="period"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={24}
-              tickFormatter={formatPeriodLabel}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => asNumber(Number(value))}
-            />
-            <ChartTooltip
-              content={(props) => renderTooltipContent(props, CHART_TOOLTIP_ORDER)}
-            />
-            <Line
-              type="monotone"
-              dataKey="uniqueDoiSuccesses"
-              stroke="var(--color-successfulResolutions)"
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              dot={{ r: 4, fill: "var(--color-successfulResolutions)" }}
-            />
-            <Line
-              type="monotone"
-              dataKey="uniqueDoiFailures"
-              stroke="var(--color-failedResolutions)"
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              dot={{ r: 4, fill: "var(--color-failedResolutions)" }}
-            />
-          </LineChart>
-        )}
+        <BarChart
+          data={data}
+          margin={{ top: 12, right: 12, left: 12, bottom: 0 }}
+          accessibilityLayer
+          onClick={handleChartClick}
+        >
+          <XAxis
+            dataKey="period"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            minTickGap={24}
+            tickFormatter={formatPeriodLabel}
+          />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickFormatter={(value) => axisNumberFormatter.format(Number(value))}
+          />
+          {/* Keep Recharts' keyboard focus aligned with the last clicked month. */}
+          <ChartTooltip
+            content={renderTooltipContent}
+            defaultIndex={selectedChartIndex >= 0 ? selectedChartIndex : undefined}
+          />
+          <ChartLegend
+            iconType="square"
+            wrapperStyle={{ paddingTop: 16 }}
+            formatter={(value) => <span className="text-muted-foreground">{value}</span>}
+          />
+          <Bar
+            dataKey={mode === "total-resolutions" ? "successfulResolutions" : "uniqueDoiSuccesses"}
+            name={mode === "total-resolutions"
+              ? RESOLUTION_REPORTS.CHART_CONFIG.successfulResolutions.label
+              : RESOLUTION_REPORTS.CHART_CONFIG.uniqueDoiSuccesses.label}
+            fill="var(--color-successfulResolutions)"
+          />
+          <Bar
+            dataKey={mode === "total-resolutions" ? "failedResolutions" : "uniqueDoiFailures"}
+            name={mode === "total-resolutions"
+              ? RESOLUTION_REPORTS.CHART_CONFIG.failedResolutions.label
+              : RESOLUTION_REPORTS.CHART_CONFIG.uniqueDoiFailures.label}
+            fill="var(--color-failedResolutions)"
+          />
+        </BarChart>
       </ChartContainer>
     </div>
   );

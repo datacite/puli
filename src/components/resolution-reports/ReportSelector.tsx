@@ -30,7 +30,7 @@ export function ReportSelector({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <Combobox
         items={options}
         value={selectedReport}
@@ -44,14 +44,11 @@ export function ReportSelector({
         }}
         disabled={isLoading}
       >
-        <ComboboxTrigger className="flex w-fit min-w-56 shrink-0 items-center rounded-[60px] border bg-muted text-left shadow-sm px-4">
-          <Item size="sm" className="min-w-0 flex-1 px-3 py-2">
-            <ItemContent className="gap-0.5">
-              <ItemTitle className="text-sm">
-                <div>Month</div><span className="font-semibold"><ComboboxValue /></span>
-              </ItemTitle>
-            </ItemContent>
-          </Item>
+        <ComboboxTrigger
+          aria-label="Report month"
+          className="flex h-12 w-72 max-w-full items-center justify-between gap-4 rounded-full border border-slate-400 bg-white px-5 text-left text-xl font-semibold text-datacite-blue-dark"
+        >
+          <ComboboxValue />
         </ComboboxTrigger>
 
         <ComboboxContent className="w-full min-w-[var(--anchor-width)] max-w-[var(--anchor-width)] shadow-sm">
